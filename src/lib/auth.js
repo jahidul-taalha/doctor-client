@@ -15,8 +15,11 @@ export const getDashboardPath = (role) => ROLE_DASHBOARDS[role] || "/login";
 const ALLOWED_DESTINATIONS = [
   { prefix: "/dashboard", roles: ["patient", "doctor", "admin"] },
   { prefix: "/patient/dashboard", roles: ["patient"] },
+  { prefix: "/patient/appointments", roles: ["patient"] },
   { prefix: "/doctor/dashboard", roles: ["doctor"] },
+  { prefix: "/doctor/appointments", roles: ["doctor"] },
   { prefix: "/admin/dashboard", roles: ["admin"] },
+  { prefix: "/doctors", roles: ["patient", "doctor", "admin"] },
 ];
 
 /**

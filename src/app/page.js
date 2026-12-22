@@ -24,11 +24,14 @@ export default function Home() {
           </Link>
 
           <nav aria-label="Main navigation" className="flex items-center gap-2 sm:gap-3">
+            <Link href="/doctors" className="hidden text-sm font-medium text-slate-600 hover:text-teal-700 sm:inline-flex">
+              Find Doctors
+            </Link>
             {isLoading ? (
               <span className="text-sm text-slate-500">Checking session...</span>
             ) : user ? (
               <>
-                <span className="hidden text-sm font-medium text-slate-600 sm:inline">
+                <span className="hidden text-sm font-medium text-slate-600 lg:inline">
                   {user.name} ({ROLE_LABELS[user.role]})
                 </span>
                 <Link
@@ -71,36 +74,38 @@ export default function Home() {
         </p>
 
         <div className="mt-9 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+          <Link
+            href="/doctors"
+            className={buttonVariants({ size: "lg", className: "h-11 px-7" })}
+          >
+            Find a doctor
+          </Link>
           {isLoading ? (
-            <Button disabled size="lg" className="h-11">
+            <Button disabled variant="outline" size="lg" className="h-11">
               Loading...
             </Button>
           ) : user ? (
             <Link
               href={getDashboardPath(user.role)}
-              className={buttonVariants({ size: "lg", className: "h-11 px-7" })}
+              className={buttonVariants({
+                variant: "outline",
+                size: "lg",
+                className: "h-11 px-7",
+              })}
             >
               Open {ROLE_LABELS[user.role]} dashboard
             </Link>
           ) : (
-            <>
-              <Link
-                href="/login"
-                className={buttonVariants({ size: "lg", className: "h-11 px-7" })}
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/register"
-                className={buttonVariants({
-                  variant: "outline",
-                  size: "lg",
-                  className: "h-11 px-7",
-                })}
-              >
-                Create patient account
-              </Link>
-            </>
+            <Link
+              href="/register"
+              className={buttonVariants({
+                variant: "outline",
+                size: "lg",
+                className: "h-11 px-7",
+              })}
+            >
+              Create patient account
+            </Link>
           )}
         </div>
 
