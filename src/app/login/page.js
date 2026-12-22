@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/auth/AuthProvider";
 import GuestOnly from "@/components/auth/GuestOnly";
 import AuthShell, { AuthAlert, AuthLoading, FormField } from "@/components/auth/AuthShell";
+import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import { getAllowedRedirect } from "@/lib/auth";
 import { ApiError } from "@/lib/api";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function LoginForm() {
-  const { login, authError, clearAuthError } = useAuth();
+  const { login, loginWithGoogle, authError, clearAuthError } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextParam = searchParams.get("next");
@@ -24,6 +25,8 @@ function LoginForm() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
+  const isBusy = isSubmitting || isGoogleSubmitting;
 
   const validate = () => {
     const errors = {};
@@ -74,6 +77,23 @@ function LoginForm() {
     }
   };
 
+  const handleGoogleCredential = async (credential) => {
+    clearAuthError();
+    setFormError("");
+    setIsGoogleSubmitting(true);
+
+    try {
+      const currentUser = await loginWithGoogle(credential);
+      router.replace(getAllowedRedirect(nextParam, currentUser.role));
+    } catch (error) {
+      setFormError(
+        error.message || "Unable to sign in with Google. Please try again."
+      );
+    } finally {
+      setIsGoogleSubmitting(false);
+    }
+  };
+
   return (
     <GuestOnly>
       <AuthShell
@@ -109,6 +129,7 @@ function LoginForm() {
             autoComplete="email"
             placeholder="you@example.com"
             value={email}
+            disabled={isBusy}
             error={fieldErrors.email}
             onChange={(event) => {
               setEmail(event.target.value);
@@ -126,6 +147,7 @@ function LoginForm() {
             autoComplete="current-password"
             placeholder="Enter your password"
             value={password}
+            disabled={isBusy}
             error={fieldErrors.password}
             onChange={(event) => {
               setPassword(event.target.value);
@@ -138,12 +160,25 @@ function LoginForm() {
           <Button
             type="submit"
             size="lg"
-            disabled={isSubmitting}
+            disabled={isBusy}
             className="h-11 w-full text-sm font-semibold"
           >
             {isSubmitting ? "Signing in..." : "Sign in"}
           </Button>
         </form>
+
+        <div className="my-5 flex items-center gap-3" aria-hidden="true">
+          <div className="h-px flex-1 bg-slate-200" />
+          <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
+            or
+          </span>
+          <div className="h-px flex-1 bg-slate-200" />
+        </div>
+
+        <GoogleSignInButton
+          onCredential={handleGoogleCredential}
+          busy={isBusy}
+        />
       </AuthShell>
     </GuestOnly>
   );

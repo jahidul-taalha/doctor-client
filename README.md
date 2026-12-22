@@ -22,10 +22,11 @@ This client talks to the MediBridge backend (`Doctor-Server`) for authentication
 
 - `POST /api/auth/register` — public patient registration
 - `POST /api/auth/login` — sets the HTTP-only `medibridge_token` cookie
+- `POST /api/auth/google` — exchanges a verified Google ID credential for the same HTTP-only cookie
 - `GET /api/auth/me` — verifies the session and returns the current user/role
 - `POST /api/auth/logout` — clears the backend cookie
 
-The backend API base URL defaults to `http://localhost:5000`. Set `NEXT_PUBLIC_API_URL` in a local `.env.local` if your backend runs elsewhere. JWTs are never stored in browser storage; the backend remains the authority for authentication and authorization.
+The backend API base URL defaults to `http://localhost:5000`. Set `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` in a local `.env.local` (see `.env.example`). `NEXT_PUBLIC_GOOGLE_CLIENT_ID` must match `GOOGLE_CLIENT_ID` on the backend. JWTs and Google ID tokens are never stored in browser storage; the backend remains the authority for authentication and authorization.
 
 You can start editing the page by modifying `src/app/page.js`. The page auto-updates as you edit the file.
 

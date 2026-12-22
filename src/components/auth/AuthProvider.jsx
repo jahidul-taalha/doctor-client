@@ -96,22 +96,13 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const login = useCallback(async (email, password) => {
-    setAuthError(null);
-
-    await apiRequest("/api/auth/login", {
-      method: "POST",
-      body: { email: email.trim().toLowerCase(), password },
-    });
-
-    // Always read the authoritative role from /api/auth/me, never from the form or login payload.
+  // Always read the authoritative role from /api/auth/me, never from the form or login payload.
+  const completeLogin = useCallback(async (failureMessage) => {
     const data = await apiRequest("/api/auth/me");
     const currentUser = normalizeUser(data?.user);
 
     if (!currentUser) {
-      throw new ApiError("Unable to verify your session after login.", {
-        status: 0,
-      });
+      throw new ApiError(failureMessage, { status: 0 });
     }
 
     setUser(currentUser);
@@ -120,6 +111,28 @@ export function AuthProvider({ children }) {
 
     return currentUser;
   }, []);
+
+  const login = useCallback(async (email, password) => {
+    setAuthError(null);
+
+    await apiRequest("/api/auth/login", {
+      method: "POST",
+      body: { email: email.trim().toLowerCase(), password },
+    });
+
+    return completeLogin("Unable to verify your session after login.");
+  }, [completeLogin]);
+
+  const loginWithGoogle = useCallback(async (credential) => {
+    setAuthError(null);
+
+    await apiRequest("/api/auth/google", {
+      method: "POST",
+      body: { credential },
+    });
+
+    return completeLogin("Unable to verify your session after Google sign-in.");
+  }, [completeLogin]);
 
   const logout = useCallback(async () => {
     await apiRequest("/api/auth/logout", { method: "POST" });
@@ -140,11 +153,21 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(user),
       authError,
       login,
+      loginWithGoogle,
       logout,
       refreshUser,
       clearAuthError,
     }),
-    [user, isLoading, authError, login, logout, refreshUser, clearAuthError]
+    [
+      user,
+      isLoading,
+      authError,
+      login,
+      loginWithGoogle,
+      logout,
+      refreshUser,
+      clearAuthError,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
