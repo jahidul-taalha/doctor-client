@@ -16,7 +16,18 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Authentication
+
+This client talks to the MediBridge backend (`Doctor-Server`) for authentication:
+
+- `POST /api/auth/register` — public patient registration
+- `POST /api/auth/login` — sets the HTTP-only `medibridge_token` cookie
+- `GET /api/auth/me` — verifies the session and returns the current user/role
+- `POST /api/auth/logout` — clears the backend cookie
+
+The backend API base URL defaults to `http://localhost:5000`. Set `NEXT_PUBLIC_API_URL` in a local `.env.local` if your backend runs elsewhere. JWTs are never stored in browser storage; the backend remains the authority for authentication and authorization.
+
+You can start editing the page by modifying `src/app/page.js`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
