@@ -258,7 +258,7 @@ export default function DoctorDetailsPage() {
               <div className="rounded-2xl bg-slate-50 p-4">
                 <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Consultation fee</p>
                 <p className="mt-2 text-base font-semibold text-slate-900">৳{confirmation.consultationFee}</p>
-                <p className="mt-1 text-sm text-slate-600">Payment will be handled in a later step.</p>
+                <p className="mt-1 text-sm text-slate-600">You can pay from your appointments page if payment is required.</p>
               </div>
             </div>
 
