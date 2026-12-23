@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CalendarClock, Search, XCircle } from "lucide-react";
+import { CalendarClock, CreditCard, Search, ShieldCheck, XCircle } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import StatusBadge from "@/components/appointments/StatusBadge";
@@ -49,6 +49,8 @@ function PatientAppointmentsContent() {
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
   const [cancellingId, setCancellingId] = useState("");
+  const [payingId, setPayingId] = useState("");
+  const [paymentTarget, setPaymentTarget] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -85,10 +87,26 @@ function PatientAppointmentsContent() {
         body: { status: "cancelled" },
       });
       setAppointments((prev) => prev.map((item) => (item.id === id ? data.appointment : item)));
+      setPaymentTarget((current) => (current?.id === id ? null : current));
     } catch (err) {
       setActionError(err.message || "Unable to cancel appointment.");
     } finally {
       setCancellingId("");
+    }
+  };
+
+  const startPayment = async (appointment) => {
+    setActionError("");
+    setPayingId(appointment.id);
+    try {
+      const data = await apiRequest("/api/payments/create-checkout-session", {
+        method: "POST",
+        body: { appointmentId: appointment.id },
+      });
+      window.location.assign(data.url);
+    } catch (err) {
+      setActionError(err.message || "Unable to start payment.");
+      setPayingId("");
     }
   };
 
@@ -179,23 +197,73 @@ function PatientAppointmentsContent() {
                     ) : null}
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
                     {appointment.status === "pending" ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => cancelAppointment(appointment.id)}
-                        disabled={cancellingId === appointment.id}
-                        className="border-rose-200 text-rose-700 hover:bg-rose-50 hover:text-rose-800"
-                      >
-                        <XCircle className="size-4" aria-hidden="true" />
-                        {cancellingId === appointment.id ? "Cancelling..." : "Cancel"}
-                      </Button>
+                      <>
+                        <Button
+                          type="button"
+                          onClick={() => setPaymentTarget((current) => (current?.id === appointment.id ? null : appointment))}
+                          disabled={payingId === appointment.id}
+                          className="bg-teal-600 text-white hover:bg-teal-700"
+                        >
+                          <CreditCard className="size-4" aria-hidden="true" />
+                          {payingId === appointment.id ? "Redirecting..." : "Pay now"}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => cancelAppointment(appointment.id)}
+                          disabled={cancellingId === appointment.id}
+                          className="border-rose-200 text-rose-700 hover:bg-rose-50 hover:text-rose-800"
+                        >
+                          <XCircle className="size-4" aria-hidden="true" />
+                          {cancellingId === appointment.id ? "Cancelling..." : "Cancel"}
+                        </Button>
+                      </>
+                    ) : appointment.status === "paid" ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700">
+                        <ShieldCheck className="size-3.5" aria-hidden="true" />
+                        Payment verified
+                      </span>
                     ) : (
                       <span className="text-xs text-slate-500">No actions available</span>
                     )}
                   </div>
                 </div>
+
+                {paymentTarget?.id === appointment.id && appointment.status === "pending" ? (
+                  <div className="mt-5 rounded-2xl border border-teal-100 bg-teal-50/60 p-4 sm:p-5">
+                    <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-teal-800">Payment summary</p>
+                        <h3 className="mt-1 text-base font-semibold text-slate-900">Pay consultation fee securely</h3>
+                        <p className="mt-1 text-sm text-slate-600">
+                          You will be redirected to Stripe-hosted Checkout. Card details are handled by Stripe, not MediBridge.
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-700">
+                          <span><span className="text-slate-500">Doctor:</span> {appointment.doctorName}</span>
+                          <span><span className="text-slate-500">Date:</span> {formatDate(appointment.appointmentDate)}</span>
+                          <span><span className="text-slate-500">Time:</span> {appointment.slot} (UTC)</span>
+                          <span className="font-semibold text-slate-900">Amount: ৳{appointment.consultationFee} BDT</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button type="button" variant="outline" onClick={() => setPaymentTarget(null)} disabled={payingId === appointment.id}>
+                          Close
+                        </Button>
+                        <Button
+                          type="button"
+                          onClick={() => startPayment(appointment)}
+                          disabled={payingId === appointment.id}
+                          className="bg-teal-600 text-white hover:bg-teal-700"
+                        >
+                          <CreditCard className="size-4" aria-hidden="true" />
+                          {payingId === appointment.id ? "Redirecting to Stripe..." : "Continue to Stripe"}
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
               </article>
             ))}
           </div>
