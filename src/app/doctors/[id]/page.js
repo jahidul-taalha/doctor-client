@@ -301,10 +301,13 @@ export default function DoctorDetailsPage() {
                   .join("")}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-teal-800">
-                  <Stethoscope className="size-3.5" aria-hidden="true" />
-                  {doctor.specialization}
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-teal-800">
+                    <Stethoscope className="size-3.5" aria-hidden="true" />
+                    {doctor.specialization}
+                  </p>
+                  {doctor.isDemo ? <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-amber-700">Demo profile</span> : null}
+                </div>
                 <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
                   {doctor.name}
                 </h1>

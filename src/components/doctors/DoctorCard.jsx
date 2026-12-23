@@ -79,7 +79,10 @@ export default function DoctorCard({ doctor }) {
       </p>
 
       <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-        <p className="text-xs text-slate-500">Verified profile</p>
+        <div className="flex items-center gap-2">
+          <p className="text-xs text-slate-500">Verified profile</p>
+          {doctor.isDemo ? <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">Demo</span> : null}
+        </div>
         <Link
           href={`/doctors/${doctor.id}`}
           className={buttonVariants({ size: "sm", className: "gap-1.5" })}
