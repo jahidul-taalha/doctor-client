@@ -84,10 +84,32 @@ function AdminUsersContent() {
     }
   };
 
+  const pendingDoctorRequests = users.filter((u) => u.doctorRequest === "pending" && u.role !== "doctor");
+
   return (
-    <DashboardShell title="User management" description="View users, change roles, and block or unblock accounts." navItems={navItems}>
+    <DashboardShell title="User management" description="View users, change roles, approve doctor requests, and block or unblock accounts." navItems={navItems}>
       {actionError ? <div className="mb-6"><AuthAlert>{actionError}</AuthAlert></div> : null}
       {error ? <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">{error}</div> : null}
+
+      {pendingDoctorRequests.length > 0 ? (
+        <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <h2 className="text-base font-semibold text-amber-950">Pending doctor requests</h2>
+          <p className="mt-1 text-sm text-amber-800">These users registered as doctor applicants. Approve to grant the Doctor role.</p>
+          <div className="mt-4 space-y-3">
+            {pendingDoctorRequests.map((u) => (
+              <div key={u.id} className="flex flex-col gap-3 rounded-xl bg-white/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-sm font-medium text-slate-900">{u.name}</p>
+                  <p className="text-xs text-slate-500">{u.email}</p>
+                </div>
+                <Button type="button" size="sm" disabled={busy === `role:${u.id}`} onClick={() => updateRole(u.id, "doctor")} className="bg-teal-600 text-white hover:bg-teal-700">
+                  {busy === `role:${u.id}` ? "Approving..." : "Approve doctor"}
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-4">
@@ -121,6 +143,7 @@ function AdminUsersContent() {
                       <td className="px-5 py-4">
                         <p className="font-medium text-slate-900">{u.name} {isSelf ? <span className="ml-1 text-xs text-teal-700">(You)</span> : null}</p>
                         <p className="text-xs text-slate-500">{u.email}</p>
+                        {u.doctorRequest === "pending" && u.role !== "doctor" ? <p className="mt-1 text-xs font-medium text-amber-700">Doctor request pending</p> : null}
                       </td>
                       <td className="px-5 py-4">
                         <select
@@ -140,16 +163,16 @@ function AdminUsersContent() {
                       </td>
                       <td className="px-5 py-4 text-slate-600">{formatDateTime(u.createdAt)}</td>
                       <td className="px-5 py-4">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          disabled={isSelf || busy === `block:${u.id}`}
-                          onClick={() => toggleBlock(u)}
-                          className={u.isBlocked ? "" : "border-rose-200 text-rose-700 hover:bg-rose-50 hover:text-rose-800"}
-                        >
-                          {busy === `block:${u.id}` ? "Saving..." : u.isBlocked ? "Unblock" : "Block"}
-                        </Button>
+                        <div className="flex flex-wrap gap-2">
+                          {u.doctorRequest === "pending" && u.role !== "doctor" ? (
+                            <Button type="button" size="sm" disabled={isSelf || busy === `role:${u.id}`} onClick={() => updateRole(u.id, "doctor")} className="bg-teal-600 text-white hover:bg-teal-700">
+                              {busy === `role:${u.id}` ? "Saving..." : "Approve"}
+                            </Button>
+                          ) : null}
+                          <Button type="button" variant="outline" size="sm" disabled={isSelf || busy === `block:${u.id}`} onClick={() => toggleBlock(u)} className={u.isBlocked ? "" : "border-rose-200 text-rose-700 hover:bg-rose-50 hover:text-rose-800"}>
+                            {busy === `block:${u.id}` ? "Saving..." : u.isBlocked ? "Unblock" : "Block"}
+                          </Button>
+                        </div>
                       </td>
                     </tr>
                   );
