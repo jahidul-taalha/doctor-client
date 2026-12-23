@@ -9,90 +9,115 @@ Frontend for **MediBridge**, a healthcare appointment and management platform.
 
 ## Overview
 
-MediBridge is a Next.js web app for patients, doctors, and admins. It connects to the MediBridge Express/MongoDB backend for authentication, doctor discovery, appointment booking, Stripe payments, and role-based dashboards.
-
-## Roles
-
-- **Patient:** register/login, browse doctors, book appointments, pay eligible pending appointments, view own dashboard/appointments/payment history.
-- **Doctor:** create/edit own doctor profile, view dashboard stats, review own appointments, approve/decline/complete appointments by allowed rules.
-- **Admin:** view platform stats, manage users (role/block), manage doctors, manage appointments, view payment records.
-
-Public registration is **patient-only**. Doctors register as patients first, then an admin grants the Doctor role.
-
-## Features (implemented in code)
-
-- Patient registration and login (email/password).
-- Google sign-in (Google Identity Services) using backend verification.
-- Cookie-based session handling with backend `/api/auth/me` verification.
-- Role-based protected routes and dashboard redirects.
-- Public homepage with doctor search entry and real platform stats/doctors from API.
-- Doctor listing (search/filter/sort/pagination) and doctor details page.
-- Appointment booking flow with availability selection.
-- Stripe Checkout redirect for eligible appointments and success/cancel pages.
-- Patient, doctor, and admin dashboards.
-- Doctor profile create/edit form (name, specialization, fee, experience, qualifications, bio, weekly availability).
-- Admin management pages for users, doctors, appointments, and payments.
+MediBridge is a Next.js (App Router) web app for patients, doctors, and admins. It uses the MediBridge Express/MongoDB backend for authentication, doctor discovery, appointment booking, Stripe payments, and role-based dashboards.
 
 ## Tech Stack
 
 - Next.js 16 (App Router)
 - React 19
 - Tailwind CSS 4
-- shadcn/ui + Base UI components
+- shadcn/ui + Base UI
 - Lucide icons
+
+## Roles
+
+- **Patient:** register/login, browse doctors, book appointments, pay eligible pending appointments, view dashboard/appointments/payment history.
+- **Doctor:** create/edit own doctor profile, view dashboard stats, review own appointments, approve/decline/complete by allowed rules.
+- **Admin:** view platform stats, manage users (role/block/doctor-request approval), manage doctors, manage appointments, view payments.
+
+Public registration is patient-only. Doctor access can be requested during registration, but an admin must approve/grant the Doctor role.
+
+## Features (implemented)
+
+- Patient registration + login (email/password)
+- Google sign-in (Google Identity Services) with backend verification
+- Cookie-based session check via backend `/api/auth/me`
+- Role-based protected routes and dashboard redirects
+- Homepage with doctor search and real platform stats/doctors from API
+- Doctor listing (search/filter/sort/pagination) and doctor details
+- Appointment booking with availability selection
+- Stripe Checkout redirect for eligible appointments + success/cancel pages
+- Patient/Doctor/Admin dashboards
+- Doctor profile create/edit form (name, specialization, fee, experience, qualifications, bio, weekly UTC availability with BD time display)
+- Admin management pages for users, doctors, appointments, payments
+- Demo doctor badge display (`isDemo`)
+
+## Folder Structure (main)
+
+```text
+doctor-client/
+  next.config.mjs
+  .env.example
+  src/
+    app/                    # App Router pages
+      admin/                # admin dashboard + management pages
+      doctor/               # doctor dashboard + appointments
+      patient/              # patient dashboard + appointments
+      doctors/              # doctor list + details/booking
+      payment/              # success/cancel pages
+      login/, register/
+    components/
+      auth/                 # AuthProvider, guards, auth UI
+      dashboard/            # dashboard shell/cards
+      doctors/              # doctor cards
+      appointments/         # status badges
+      layout/               # site header
+      ui/                   # shared UI components
+    lib/                    # api/auth/format/utils
+    proxy.js                # optimistic protected-route cookie check
+```
 
 ## Local Setup
 
-### 1. Install dependencies
-```bash
-npm install
-```
+1. Install dependencies
+   ```bash
+   npm install
+   ```
+2. Create `.env.local` (do not commit). Example:
+   ```env
+   NEXT_PUBLIC_API_URL=http://localhost:5000
+   NEXT_PUBLIC_GOOGLE_CLIENT_ID=your_google_oauth_web_client_id.apps.googleusercontent.com
+   ```
+3. Run dev server
+   ```bash
+   npm run dev
+   ```
+4. Open http://localhost:3000
 
-### 2. Configure environment
-Create `.env.local` in `doctor-client` (do not commit it). Example:
-
-```env
-NEXT_PUBLIC_API_URL=http://localhost:5000
-NEXT_PUBLIC_GOOGLE_CLIENT_ID=your_google_oauth_web_client_id.apps.googleusercontent.com
-```
-
-### 3. Run development server
-```bash
-npm run dev
-```
-
-Open http://localhost:3000
-
-## Environment Variables (names only)
+## Environment Variables (purpose)
 
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:5000
-NEXT_PUBLIC_GOOGLE_CLIENT_ID=your_google_oauth_web_client_id.apps.googleusercontent.com
+NEXT_PUBLIC_API_URL=http://localhost:5000                                      # Backend base URL used by Next rewrite
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=your_google_oauth_web_client_id.apps.googleusercontent.com  # Google Web Client ID
 ```
 
-## API / Deployment Note
+## API Connection / Production Note
 
-- The frontend calls same-origin `/api/...` paths.
+- Frontend calls same-origin `/api/...` paths (`src/lib/api.js`).
 - `next.config.mjs` rewrites `/api/:path*` to `${NEXT_PUBLIC_API_URL}/api/:path*` (fallback `http://localhost:5000`).
-- This keeps auth cookies working when frontend and backend are on different domains in production (Vercel + Render).
+- This supports httpOnly cookie auth when frontend (Vercel) and backend (Render) are on different domains.
 
 ## Main Pages
 
 - `/` — homepage
-- `/register`, `/login` — auth
+- `/register`, `/login` — auth (role cards; real role comes from backend)
 - `/doctors`, `/doctors/[id]` — doctor browsing/details/booking
-- `/patient/dashboard`, `/patient/appointments` — patient workspace
-- `/doctor/dashboard`, `/doctor/appointments` — doctor workspace
-- `/admin/dashboard`, `/admin/users`, `/admin/doctors`, `/admin/appointments`, `/admin/payments` — admin workspace
-- `/payment/success`, `/payment/cancel` — Stripe return pages
+- `/patient/dashboard`, `/patient/appointments`
+- `/doctor/dashboard`, `/doctor/appointments`
+- `/admin/dashboard`, `/admin/users`, `/admin/doctors`, `/admin/appointments`, `/admin/payments`
+- `/payment/success`, `/payment/cancel`
 
-## How to Create the First Admin and a Doctor
+## Stripe and Google Setup (frontend side)
 
-1. Register a new account on `/register` (this creates a **patient** account).
-2. Create the first admin manually in MongoDB (`users` collection): set the user's `role` to `"admin"`.
-3. Log in as admin and open **Admin > Users**.
-4. For a doctor account: register that person as a patient first, then change their role to `doctor` in Admin > Users.
-5. The doctor logs in and completes the **Doctor Dashboard** profile form (specialization, fee, availability, etc.).
+- **Google:** set `NEXT_PUBLIC_GOOGLE_CLIENT_ID` to the same Web Client ID configured in backend. Add local/Vercel origins in Google Console.
+- **Stripe:** no Stripe secret in frontend. Frontend calls backend to create Checkout session and redirects to Stripe-hosted Checkout; backend webhook verifies payment.
+
+## How to Create First Admin and a Doctor
+
+1. Register a new account on `/register` (patient) or submit a doctor request.
+2. Create the first admin manually in MongoDB (`users.role = "admin"`).
+3. Admin logs in and opens **Admin > Users** to approve doctor requests / change roles.
+4. Doctor logs in and completes the **Doctor Dashboard** profile form.
 
 ## Scripts
 
