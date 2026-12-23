@@ -11,12 +11,21 @@ import { AuthLoading } from "@/components/auth/AuthShell";
 
 const SPECIALIZATIONS = [
   "All specialties",
-  "Cardiology",
-  "Dermatology",
+  "General Physician",
   "General Medicine",
+  "Cardiologist",
+  "Cardiology",
+  "Neurologist",
   "Neurology",
-  "Orthopedics",
+  "Dermatologist",
+  "Dermatology",
+  "Pediatrician",
   "Pediatrics",
+  "Orthopedic",
+  "Orthopedics",
+  "Gynecologist",
+  "Dentist",
+  "Psychiatrist",
   "Psychiatry",
 ];
 
