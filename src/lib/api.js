@@ -1,7 +1,3 @@
-const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
-).replace(/\/+$/, "");
-
 export class ApiError extends Error {
   constructor(message, { status = 0, data = null } = {}) {
     super(message);
@@ -15,7 +11,8 @@ export async function apiRequest(path, { method = "GET", body } = {}) {
   let response;
 
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    // Use same-origin /api/* paths. Next.js rewrites proxy them to the backend.
+    response = await fetch(path, {
       method,
       credentials: "include",
       cache: "no-store",
