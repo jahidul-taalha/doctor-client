@@ -117,6 +117,11 @@ function RegisterForm() {
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           {formError ? <AuthAlert>{formError}</AuthAlert> : null}
 
+          <div className="rounded-xl border border-teal-100 bg-teal-50/70 px-4 py-3 text-sm text-teal-900">
+            <p className="font-medium">Doctor account?</p>
+            <p className="mt-1 text-teal-800/90">Register with your email first. After that, an admin can grant the Doctor role from the admin Users page.</p>
+          </div>
+
           <FormField
             id="register-name"
             label="Full name"
