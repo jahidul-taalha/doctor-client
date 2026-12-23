@@ -16,7 +16,7 @@ export default function DoctorCard({ doctor }) {
     : [];
 
   return (
-    <article className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-lg hover:shadow-teal-900/5">
+    <article className="group flex h-full flex-col rounded-2xl border border-teal-100/80 bg-gradient-to-br from-white via-teal-50/30 to-cyan-50/40 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-lg hover:shadow-teal-900/5">
       <div className="flex items-start gap-4">
         <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-600 to-cyan-600 text-sm font-semibold tracking-wide text-white shadow-sm">
           {getInitials(doctor.name)}

@@ -194,7 +194,7 @@ function AdminDashboardContent() {
         ].map((item) => {
           const Icon = item.icon;
           return (
-            <Link key={item.href} href={item.href} className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md">
+            <Link key={item.href} href={item.href} className="group rounded-2xl border border-teal-100 bg-gradient-to-br from-white to-teal-50/40 p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md">
               <div className="flex size-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
                 <Icon className="size-5" aria-hidden="true" />
               </div>

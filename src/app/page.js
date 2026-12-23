@@ -211,7 +211,7 @@ export default function Home() {
           {(specialties.length > 0 ? specialties : ["General Medicine", "Cardiology", "Pediatrics"]).map((name) => {
             const Icon = pickIcon(name);
             return (
-              <Link key={name} href={`/doctors?specialization=${encodeURIComponent(name)}`} className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md">
+              <Link key={name} href={`/doctors?specialization=${encodeURIComponent(name)}`} className="group rounded-2xl border border-teal-100 bg-gradient-to-br from-white to-teal-50/50 p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md">
                 <div className="flex size-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 transition group-hover:bg-teal-600 group-hover:text-white">
                   <Icon className="size-5" aria-hidden="true" />
                 </div>
@@ -247,7 +247,7 @@ export default function Home() {
               </div>
             ) : (
               doctors.slice(0, 6).map((doctor) => (
-                <Link key={doctor.id} href={`/doctors/${doctor.id}`} className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md">
+                <Link key={doctor.id} href={`/doctors/${doctor.id}`} className="group rounded-2xl border border-cyan-100 bg-gradient-to-br from-white to-cyan-50/40 p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:shadow-md">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-4">
                       <div className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-100 to-cyan-100 text-lg font-semibold text-teal-800">
@@ -291,7 +291,7 @@ export default function Home() {
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.step} className="relative rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
+              <div key={item.step} className="relative rounded-2xl border border-sky-100 bg-gradient-to-br from-white to-sky-50/40 p-7 shadow-sm">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex size-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
                     <Icon className="size-5" aria-hidden="true" />
