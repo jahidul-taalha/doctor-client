@@ -6,8 +6,10 @@ import { useRouter } from "next/navigation";
 import { Shield, Stethoscope, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import GuestOnly from "@/components/auth/GuestOnly";
+import { useAuth } from "@/components/auth/AuthProvider";
 import AuthShell, { AuthAlert, AuthLoading, FormField } from "@/components/auth/AuthShell";
 import { apiRequest, ApiError } from "@/lib/api";
+import { getAllowedRedirect } from "@/lib/auth";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -18,6 +20,7 @@ const cards = [
 ];
 
 function RegisterForm() {
+  const { login } = useAuth();
   const router = useRouter();
   const [selected, setSelected] = useState(null);
   const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "" });
@@ -64,7 +67,12 @@ function RegisterForm() {
         setSuccess(data.message || "Account created. Your doctor access request is pending admin approval.");
         setForm({ name: "", email: "", password: "", confirmPassword: "" });
       } else {
-        router.replace("/login?registered=1");
+        try {
+          const currentUser = await login(body.email, body.password);
+          router.replace(getAllowedRedirect(null, currentUser.role));
+        } catch {
+          router.replace("/login?registered=1");
+        }
       }
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) setFormError("An account with this email already exists. Please sign in instead.");
